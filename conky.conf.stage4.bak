@@ -1,0 +1,63 @@
+-- Conky 1.22.1 config, Plasma on Wayland (drawn through XWayland)
+-- Stage 4: full-width cyberpunk dashboard, 1920 x 928
+--
+-- Uses X11 output because native Wayland output in 1.22.1 always draws a
+-- transparent background (fixed upstream in 1.23.0).
+--
+-- Everything visible is drawn by dash.lua; conky.text is left empty and the
+-- window is sized by the minimum/maximum settings below. Earlier stages are
+-- kept as conky.conf.stage2.bak and conky.conf.stage3.bak (+ cyber.lua).
+--
+-- Opacity comes from the KWin window rule "Conky opacity", not from here.
+
+conky.config = {
+    -- Output: X11 via XWayland
+    out_to_x = true,
+    out_to_wayland = false,
+    out_to_console = false,
+    out_to_stderr = false,
+
+    -- Window: its own undecorated window, pinned below other windows,
+    -- on all desktops and hidden from the taskbar and pager
+    own_window = true,
+    own_window_class = 'Conky',
+    own_window_type = 'normal',
+    own_window_hints = 'undecorated,below,sticky,skip_taskbar,skip_pager',
+
+    -- Window background: solid black
+    own_window_transparent = false,
+    own_window_argb_visual = false,
+    own_window_colour = '000000',
+
+    use_xft = true,
+    font = 'JetBrains Mono NL:size=9',
+    default_color = 'FFB000',
+    draw_shades = false,
+    draw_outline = false,
+    draw_borders = false,
+
+    -- Size: 1920 x 928 = text area + 2 x 12 margin + 2 x 2 border
+    -- 928 tall from y=50 puts the bottom edge at y=978, 50px above the top
+    -- of the floating Plasma panel (visible top edge at y=1028)
+    minimum_width = 1892,
+    maximum_width = 1892,
+    minimum_height = 900,
+    border_inner_margin = 12,
+
+    -- Position: full width, 50px from the top
+    alignment = 'top_left',
+    gap_x = 0,
+    gap_y = 50,
+
+    -- Drawing
+    lua_load = '~/.config/conky/dash.lua',
+    lua_draw_hook_post = 'dash',
+
+    -- Behaviour
+    update_interval = 0.1,    -- animation rate; data and panels still update once a second (dash.lua)
+    double_buffer = true,
+    background = false,
+}
+
+conky.text = [[
+]]

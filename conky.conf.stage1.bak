@@ -1,0 +1,53 @@
+-- Conky 1.22.1 config, Plasma on Wayland (drawn through XWayland)
+-- Stage 1: date only
+--
+-- Uses X11 output because native Wayland output in 1.22.1 always draws a
+-- transparent background (fixed upstream in 1.23.0).
+
+conky.config = {
+    -- Output: X11 via XWayland
+    out_to_x = true,
+    out_to_wayland = false,
+    out_to_console = false,
+    out_to_stderr = false,
+
+    -- Window: its own undecorated window, pinned below other windows,
+    -- on all desktops and hidden from the taskbar and pager
+    own_window = true,
+    own_window_class = 'Conky',
+    own_window_type = 'normal',
+    own_window_hints = 'undecorated,below,sticky,skip_taskbar,skip_pager',
+
+    -- Window background: solid black
+    own_window_transparent = false,
+    own_window_argb_visual = false,
+    own_window_colour = '000000',
+
+    -- Text: amber CRT (P3 phosphor), JetBrains Mono NL ExtraLight at size 36
+    font = 'JetBrains Mono NL:style=ExtraLight:size=36',
+    default_color = 'FFB000',
+    use_xft = true,
+
+    -- Position and padding
+    alignment = 'top_left',
+    gap_x = 0,
+    gap_y = 50,
+    border_inner_margin = 12,
+    draw_borders = false,
+    -- Phosphor glow: bright amber shadow behind the text
+    draw_shades = true,
+    default_shade_color = 'B36B00',
+    -- 1px amber edge all round the letters
+    draw_outline = false,
+    default_outline_color = '7A4A00',
+
+    -- Behaviour
+    update_interval = 1.0,
+    double_buffer = true,
+    background = false,
+}
+
+-- Left padding: border_inner_margin (12) + offset (38) = 50px
+conky.text = [[
+${offset 38}${time %a %d %b %Y}
+]]

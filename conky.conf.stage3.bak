@@ -1,0 +1,113 @@
+-- Conky 1.22.1 config, Plasma on Wayland (drawn through XWayland)
+-- Stage 3: cyberpunk sidebar, 502 x 800
+--
+-- Uses X11 output because native Wayland output in 1.22.1 always draws a
+-- transparent background (fixed upstream in 1.23.0).
+--
+-- cyber.lua draws the frame, the CPU/MEM gauges on the left strip, the
+-- phosphor bloom, scanlines and the occasional glitch. Stage 2 is kept in
+-- conky.conf.stage2.bak.
+
+conky.config = {
+    -- Output: X11 via XWayland
+    out_to_x = true,
+    out_to_wayland = false,
+    out_to_console = false,
+    out_to_stderr = false,
+
+    -- Window: its own undecorated window, pinned below other windows,
+    -- on all desktops and hidden from the taskbar and pager
+    own_window = true,
+    own_window_class = 'Conky',
+    own_window_type = 'normal',
+    own_window_hints = 'undecorated,below,sticky,skip_taskbar,skip_pager',
+
+    -- Window background: solid black
+    own_window_transparent = false,
+    own_window_argb_visual = false,
+    own_window_colour = '000000',
+
+    -- Text: amber CRT (P3 phosphor), JetBrains Mono NL
+    font = 'JetBrains Mono NL:size=9',
+    use_xft = true,
+    default_color = 'FFB000',
+    color0 = 'FFB000',   -- amber: values
+    color1 = 'FF3C6E',   -- hot pink: section marks, alerts
+    color2 = '8A5A00',   -- dim amber: labels
+    color3 = '00E1FF',   -- cyan: network, memory
+    color4 = 'FFD27A',   -- pale amber: highlights
+
+    -- Size: same 502px width as stage 2 (474 text + 2 x 12 margin + 2 x 2 border), 800px tall
+    minimum_width = 474,
+    maximum_width = 474,
+    minimum_height = 772,
+
+    -- Position and padding
+    alignment = 'top_left',
+    gap_x = 0,
+    gap_y = 50,
+    border_inner_margin = 12,
+    draw_borders = false,
+    -- Glow now comes from the bloom in cyber.lua, not offset shades
+    draw_shades = false,
+    draw_outline = false,
+    draw_graph_borders = true,
+    default_bar_height = 6,
+
+    -- Lua chrome
+    lua_load = '~/.config/conky/cyber.lua',
+    lua_draw_hook_pre = 'cyber_pre',
+    lua_draw_hook_post = 'cyber_post',
+
+    -- Behaviour
+    update_interval = 1.0,
+    double_buffer = true,
+    background = false,
+    top_name_width = 18,
+
+    -- Section header: \1 = name. Follow with ${template1} for a dim
+    -- subtitle and ${template2} for the large right-aligned reading.
+    template0 = [[${voffset 4}${offset 38}${font JetBrains Mono NL:style=Bold:size=10}${color1}▌${color0}\1  ]],
+    template1 = [[${font JetBrains Mono NL:size=7}${color2}]],
+    template2 = [[${alignr}${font JetBrains Mono NL:style=Bold:size=10}]],
+}
+
+-- Content starts 50px in: border_inner_margin (12) + offset (38). The 0-44px
+-- strip is cyber.lua's. Note ${goto N} counts from the window's left edge,
+-- not from the text area, so columns below are window x positions.
+conky.text = [[
+${offset 38}${font JetBrains Mono NL:style=Bold:size=7}${color1}${blink ●}${color2} LINK ESTABLISHED // ${time %Y.%j} // SECTOR ${time %H}${alignr}${color2}v3.0
+${voffset -4}${offset 38}${font JetBrains Mono NL:style=ExtraLight:size=36}${color0}${time %a %d %b %Y}
+${voffset -6}${offset 38}${font JetBrains Mono NL:style=Thin:size=30}${color4}${time %H:%M}${font JetBrains Mono NL:style=Light:size=14}${color2}:${time %S}${alignr}${font JetBrains Mono NL:size=9}${color2}${time %Z} ${time %z}
+${offset 38}${font JetBrains Mono NL:style=ExtraLight:size=13}${color0}${execi 3600 hostname -f}
+${offset 38}Uptime ${uptime}${font}
+${template0 CPU}${template1}RYZEN 7 5700U · 8C/16T${template2}${if_match ${hwmon k10temp temp 1}>75}${color1}${else}${color4}${endif}${hwmon k10temp temp 1}°C
+${offset 38}${font}${color2}LOAD ${color0}${cpu cpu0}%${goto 170}${color2}CLK ${color0}${freq_g}GHz${goto 290}${color2}AVG ${color0}${loadavg}
+${offset 38}${color2}${cpugraph cpu0 26,440 6B4300 FFB000 -t}
+${offset 38}${font JetBrains Mono NL:size=7}${goto 50}${color2}00${goto 68}${color0}${cpubar cpu1 5,84}${goto 160}${color2}01${goto 178}${color0}${cpubar cpu2 5,84}${goto 270}${color2}02${goto 288}${color0}${cpubar cpu3 5,84}${goto 380}${color2}03${goto 398}${color0}${cpubar cpu4 5,84}
+${goto 50}${color2}04${goto 68}${color0}${cpubar cpu5 5,84}${goto 160}${color2}05${goto 178}${color0}${cpubar cpu6 5,84}${goto 270}${color2}06${goto 288}${color0}${cpubar cpu7 5,84}${goto 380}${color2}07${goto 398}${color0}${cpubar cpu8 5,84}
+${goto 50}${color2}08${goto 68}${color0}${cpubar cpu9 5,84}${goto 160}${color2}09${goto 178}${color0}${cpubar cpu10 5,84}${goto 270}${color2}10${goto 288}${color0}${cpubar cpu11 5,84}${goto 380}${color2}11${goto 398}${color0}${cpubar cpu12 5,84}
+${goto 50}${color2}12${goto 68}${color0}${cpubar cpu13 5,84}${goto 160}${color2}13${goto 178}${color0}${cpubar cpu14 5,84}${goto 270}${color2}14${goto 288}${color0}${cpubar cpu15 5,84}${goto 380}${color2}15${goto 398}${color0}${cpubar cpu16 5,84}
+${template0 MEM}${template1}DDR4 · ${memmax}${template2}${color3}${memperc}%
+${offset 38}${font}${color2}RAM${goto 90}${color3}${membar 6,290}${alignr}${color0}${mem}
+${offset 38}${color2}SWP${goto 90}${color3}${swapbar 6,290}${alignr}${color0}${swap}
+${template0 GPU}${template1}RADEON · LUCIENNE${template2}${color4}${hwmon amdgpu temp 1}°C
+${offset 38}${font}${color2}DRAW ${color0}${hwmon amdgpu power 1 0.000001 0}W${goto 170}${color2}CORE ${color0}${hwmon amdgpu freq 1 0.000001 0}MHz${goto 330}${color2}VDD ${color0}${hwmon amdgpu in 0}V
+${template0 STORAGE}${template1}SAMSUNG 980 · NVME${template2}${color4}${hwmon nvme temp 1}°C
+${offset 38}${font}${color2}ROOT${goto 90}${color0}${fs_bar 6,290 /}${alignr}${color0}${fs_used /}/${fs_size /}
+${offset 38}${color2}READ ${color0}${diskio_read nvme0n1}${goto 275}${color2}WRITE ${color0}${diskio_write nvme0n1}
+${offset 38}${color2}${diskiograph_read nvme0n1 20,210 6B4300 FFB000 -t}${goto 275}${diskiograph_write nvme0n1 20,210 6B4300 FF3C6E -t}
+${template0 UPLINK}${template1}${wireless_essid wlp3s0}${template2}${color3}${wireless_link_qual_perc wlp3s0}%
+${offset 38}${font}${color2}ADDR ${color3}${addr wlp3s0}${goto 275}${color2}GW ${color3}${gw_ip}
+${offset 38}${color2}▼ DOWN ${color3}${downspeed wlp3s0}${goto 275}${color2}▲ UP ${color3}${upspeed wlp3s0}
+${offset 38}${color2}${downspeedgraph wlp3s0 22,210 003844 00E1FF -t}${goto 275}${upspeedgraph wlp3s0 22,210 003844 00E1FF -t}
+${template0 POWER}${template1}BAT0 · ${battery_status BAT0}${template2}${if_match ${battery_percent BAT0}<20}${color1}${else}${color4}${endif}${battery_percent BAT0}%
+${offset 38}${font}${color2}CELL${goto 90}${color0}${battery_bar 6,290 BAT0}${alignr}${color0}${battery_time BAT0}
+${template0 PROC}${template1}${processes} TASKS · ${running_processes} ACTIVE${goto 345}CPU%${goto 420}MEM%
+${offset 38}${font}${color4}${top name 1}${goto 330}${top cpu 1}${goto 404}${color2}${top mem 1}
+${offset 38}${color0}${top name 2}${goto 330}${top cpu 2}${goto 404}${color2}${top mem 2}
+${offset 38}${color0}${top name 3}${goto 330}${top cpu 3}${goto 404}${color2}${top mem 3}
+${offset 38}${color0}${top name 4}${goto 330}${top cpu 4}${goto 404}${color2}${top mem 4}
+${voffset 8}${offset 38}${font JetBrains Mono NL:size=7}${color2}KERNEL ${kernel} // DEBIAN 13 TRIXIE
+${offset 38}${color1}>${color2} ${lua hexstream}
+]]
